@@ -31,20 +31,15 @@ function currentMinutes(): number {
   return now.getHours() * 60 + now.getMinutes();
 }
 
-function parseTimeInput(value: string): number | null {
-  const match = /^(\d{1,2}):(\d{2})\s*(AM|PM)?$/i.exec(value.trim());
-  if (!match) return null;
-  let hours = Number(match[1]);
-  const minutes = Number(match[2]);
-  const period = match[3]?.toUpperCase();
-  if (!Number.isInteger(hours) || !Number.isInteger(minutes)) return null;
-  if (hours < 0 || hours > 23 || minutes < 0 || minutes > 59) return null;
 
-  if (period) {
-    if (hours < 1 || hours > 12) return null;
-    if (period === "AM") hours = hours === 12 ? 0 : hours;
-    else hours = hours === 12 ? 12 : hours + 12;
-  }
+function parseTimeInput(value: string): number | null {
+  const match = /^([01]\d|2[0-3]):([0-5]\d)$/.exec(value.trim());
+
+  if (!match) return null;
+
+  const hours = Number(match[1]);
+  const minutes = Number(match[2]);
+
   return hours * 60 + minutes;
 }
 
@@ -132,11 +127,11 @@ export default function App() {
     const end = parseTimeInput(endText);
 
     if (start === null) {
-      setError("Enter a valid start time, e.g. 10:30 AM.");
+      setError("Enter a valid start time in HH:mm format, e.g. 18:30.");
       return;
     }
     if (end === null) {
-      setError("Enter a valid end time, e.g. 11:30 AM.");
+      setError("Enter a valid end time in HH:mm format, e.g. 19:30.");
       return;
     }
 
@@ -233,7 +228,7 @@ export default function App() {
               <div className="mt-5 grid gap-4 sm:grid-cols-2">
                 <TimeField
                   label="Start time"
-                  placeholder="e.g. 10:30 AM"
+                  placeholder="e.g. 18:30"
                   value={startText}
                   onChange={(v) => {
                     setStartText(v);
@@ -244,7 +239,7 @@ export default function App() {
                 />
                 <TimeField
                   label="End time"
-                  placeholder="e.g. 11:30 AM"
+                  placeholder="e.g. 19:30"
                   value={endText}
                   onChange={(v) => {
                     setEndText(v);
